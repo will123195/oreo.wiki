@@ -26,9 +26,8 @@
       IF (length(redis_key) > 0) THEN
         redis_key = redis_key || ',';
       END IF;
-      EXECUTE 'SELECT (' || 
-        quote_literal(NEW) || '::' || TG_RELID::regclass || 
-      ').' || quote_ident(row.col) INTO pk;
+      EXECUTE 'SELECT (' || quote_literal(NEW) || '::' || TG_RELID::regclass 
+        || ').' || quote_ident(row.col) INTO pk;
       redis_key = redis_key || pk;
     END LOOP;
     redis_key = TG_TABLE_NAME || ':' || redis_key;
