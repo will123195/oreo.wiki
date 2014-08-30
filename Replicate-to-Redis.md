@@ -4,43 +4,43 @@
 
 2. Create this `replicate_to_redis()` trigger function:
   ```sql
-CREATE OR REPLACE FUNCTION replicate_to_redis() RETURNS trigger AS
-$body$
-DECLARE
-  redis_key TEXT;
-  pk TEXT;
-  rows CURSOR FOR
-    SELECT c.column_name as col
-    FROM information_schema.table_constraints tc 
-    JOIN information_schema.constraint_column_usage AS ccu 
-      USING (constraint_schema, constraint_name) 
-    JOIN information_schema.columns AS c 
-      ON c.table_schema = tc.constraint_schema 
-      AND tc.table_name = c.table_name 
-      AND ccu.column_name = c.column_name
-    WHERE constraint_type = 'PRIMARY KEY' 
-    AND tc.table_name = TG_TABLE_NAME;
-BEGIN
-  redis_key = '';
-  FOR row IN rows LOOP
-    IF (length(redis_key) > 0) THEN
-      redis_key = redis_key || ',';
-    END IF;
-    EXECUTE 'SELECT (' || quote_literal(NEW) || '::' || TG_RELID::regclass 
-      || ').' || quote_ident(row.col) INTO pk;
-    redis_key = redis_key || pk;
-  END LOOP;
-  redis_key = TG_TABLE_NAME || ':' || redis_key;
-  --PERFORM redis_connect(0);
-  PERFORM redis_command(0, 'SET %s %s', redis_key, row_to_json(NEW)::text);
-  RETURN null;
-EXCEPTION
-  WHEN OTHERS THEN
-    RAISE WARNING 'Problem sending to Redis: %', SQLERRM;
-  RETURN null;
-END;
-$body$
-LANGUAGE 'plpgsql';
+  CREATE OR REPLACE FUNCTION replicate_to_redis() RETURNS trigger AS
+  $body$
+  DECLARE
+    redis_key TEXT;
+    pk TEXT;
+    rows CURSOR FOR
+      SELECT c.column_name as col
+      FROM information_schema.table_constraints tc 
+      JOIN information_schema.constraint_column_usage AS ccu 
+        USING (constraint_schema, constraint_name) 
+      JOIN information_schema.columns AS c 
+        ON c.table_schema = tc.constraint_schema 
+        AND tc.table_name = c.table_name 
+        AND ccu.column_name = c.column_name
+      WHERE constraint_type = 'PRIMARY KEY' 
+      AND tc.table_name = TG_TABLE_NAME;
+  BEGIN
+    redis_key = '';
+    FOR row IN rows LOOP
+      IF (length(redis_key) > 0) THEN
+        redis_key = redis_key || ',';
+      END IF;
+      EXECUTE 'SELECT (' || quote_literal(NEW) || '::' || TG_RELID::regclass 
+        || ').' || quote_ident(row.col) INTO pk;
+      redis_key = redis_key || pk;
+    END LOOP;
+    redis_key = TG_TABLE_NAME || ':' || redis_key;
+    --PERFORM redis_connect(0);
+    PERFORM redis_command(0, 'SET %s %s', redis_key, row_to_json(NEW)::text);
+    RETURN null;
+  EXCEPTION
+    WHEN OTHERS THEN
+      RAISE WARNING 'Problem sending to Redis: %', SQLERRM;
+    RETURN null;
+  END;
+  $body$
+  LANGUAGE 'plpgsql';
   ```
 
 3. Create a trigger on each table that you want to replicate to Redis:
