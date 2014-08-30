@@ -34,8 +34,8 @@ END;
 $body$
 LANGUAGE 'plpgsql';
 
-CREATE TRIGGER book_tr1
-  AFTER INSERT OR UPDATE OF author_id OR DELETE
-  ON books FOR EACH ROW
-  EXECUTE PROCEDURE authors_books();
+CREATE TRIGGER authors_redis_tr
+  AFTER INSERT OR UPDATE OR DELETE
+  ON authors FOR EACH ROW
+  EXECUTE PROCEDURE authors_redis();
 ```
