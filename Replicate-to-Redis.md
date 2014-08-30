@@ -8,6 +8,7 @@ CREATE OR REPLACE FUNCTION authors_redis() RETURNS trigger AS
 $body$
 DECLARE
   redis_key VARCHAR;
+  pk_val VARCHAR;
 
   pk CURSOR FOR
     SELECT c.column_name, c.data_type
@@ -25,7 +26,10 @@ BEGIN
     IF (redis_key is not null) THEN
       redis_key = redis_key || ',';
     END IF;
-    redis_key = redis_key || row.column_name; -- this is not right
+    
+    EXECUTE 'SELECT (' || quote_literal(row) || '::' || TG_RELID::regclass || ').' || quote_ident(row.column_name) || '::varchar' INTO pk_val;
+    
+    redis_key = redis_key || pk_val;
   END LOOP;
 
   SELECT redis_command(0, 'SET %s %s', redis_key, row_to_json(NEW));
@@ -39,3 +43,4 @@ CREATE TRIGGER authors_redis_tr
   ON authors FOR EACH ROW
   EXECUTE PROCEDURE authors_redis();
 ```
+*Note:* The table name `authors` appears 4 times in the above example.
