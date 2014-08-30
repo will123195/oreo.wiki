@@ -47,3 +47,10 @@
   CREATE TRIGGER redis AFTER INSERT OR UPDATE OR DELETE
   ON "ratings" FOR EACH ROW EXECUTE PROCEDURE replicate_to_redis();  
   ```
+
+4. Open a persistent connection to Redis:
+  ```sql
+  select redis_connect(0);
+  ```
+
+5. That's it. Anytime you INSERT or UPDATE, your record will also be saved to Redis!
