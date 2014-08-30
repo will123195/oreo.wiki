@@ -2,7 +2,7 @@
 
 1. Install [PostgreSQL Redis Extension](https://bitbucket.org/IVC-Inc/redis_wrapper) 
 
-2. Create the `replicate_to_redis()` trigger function.
+2. Create this `replicate_to_redis()` trigger function:
   ```sql
   CREATE OR REPLACE FUNCTION replicate_to_redis() RETURNS trigger AS
   $body$
@@ -39,7 +39,7 @@
   LANGUAGE 'plpgsql';
   ```
 
-3. Create a trigger on each table to replicate to redis.
+3. Create a trigger on each table that you want to replicate to Redis:
   ```sql
   CREATE TRIGGER redis AFTER INSERT OR UPDATE OR DELETE
   ON "authors" FOR EACH ROW EXECUTE PROCEDURE replicate_to_redis();
