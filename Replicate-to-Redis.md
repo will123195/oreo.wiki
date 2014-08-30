@@ -53,4 +53,4 @@
   select redis_connect(0);
   ```
 
-5. That's it. Anytime you INSERT or UPDATE, your record will also be saved to Redis!
+5. That's it. Now anytime you INSERT or UPDATE, your record will also be saved to Redis!
