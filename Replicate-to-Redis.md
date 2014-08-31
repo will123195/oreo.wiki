@@ -30,7 +30,7 @@
     END LOOP;
     redis_key = TG_TABLE_NAME || ':' || redis_key;
     BEGIN
-      PERFORM redis_connect(0);
+      PERFORM redis_connect(0); // TODO: use redis configuration json
     EXCEPTION 
       WHEN OTHERS THEN 
       -- ignore 'already connected' error
@@ -50,6 +50,16 @@
   LANGUAGE 'plpgsql';
   ```
 
+3. Configure your redis connection
+  ```sql
+  COMMENT ON FUNCTION public.replicate_to_redis()
+  IS '{
+    "host": "127.0.0.1",
+    "port": "6379",
+    "pass": "",
+    "db": 0
+  }';
+  ```
 3. Create a trigger on each table that you want to replicate to Redis:
   ```sql
   CREATE TRIGGER redis AFTER INSERT OR UPDATE OR DELETE
