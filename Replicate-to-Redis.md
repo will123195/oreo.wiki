@@ -2,7 +2,7 @@
 
 1. Install [PostgreSQL Redis Extension](https://bitbucket.org/IVC-Inc/redis_wrapper) 
 
-2. Create this `replicate_to_redis()` function to be called by your triggers:
+2. Create this `replicate_to_redis()` function:
   ```sql
   CREATE OR REPLACE FUNCTION replicate_to_redis() RETURNS trigger AS
   $body$
