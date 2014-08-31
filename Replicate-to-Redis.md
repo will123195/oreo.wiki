@@ -59,6 +59,6 @@
   ON "books" FOR EACH ROW EXECUTE PROCEDURE replicate_to_redis();  
   ```
 
-4. That's it. Now anytime you INSERT/UPDATE/DELETE, your records will sync with Redis. Take advantage of super fast reads from Redis by instantiating Oreo with the `cache` option set to your Redis client object!
+4. That's it. Now anytime you INSERT/UPDATE/DELETE, your record(s) will sync with Redis. Take advantage of super fast reads from Redis by instantiating Oreo with the `cache` option set to your Redis client object!
 
 (Tested with PostgreSQL 9.3.5)
