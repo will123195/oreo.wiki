@@ -1,4 +1,4 @@
-### Create triggers that replicate data to Redis
+### Create triggers that push rows to Redis
 
 1. Install [PostgreSQL Redis Extension](https://bitbucket.org/IVC-Inc/redis_wrapper) 
 
