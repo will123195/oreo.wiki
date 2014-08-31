@@ -55,7 +55,7 @@
   COMMENT ON FUNCTION public.replicate_to_redis()
   IS '{
     "host": "127.0.0.1",
-    "port": "6379",
+    "port": 6379,
     "pass": "",
     "db": 0
   }';
