@@ -36,3 +36,5 @@ CREATE TRIGGER book_tr1
   ON books FOR EACH ROW
   EXECUTE PROCEDURE authors_books();
 ```
+
+### TODO: make this function generic so it works for any table
