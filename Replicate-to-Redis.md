@@ -30,7 +30,7 @@
     END LOOP;
     redis_key = TG_TABLE_NAME || ':' || redis_key;
     BEGIN
-      PERFORM redis_connect(0); // TODO: use redis configuration json
+      PERFORM redis_connect(0); -- TODO: use redis configuration json
     EXCEPTION 
       WHEN OTHERS THEN 
       -- ignore 'already connected' error
