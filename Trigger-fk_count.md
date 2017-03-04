@@ -18,31 +18,31 @@ DECLARE
 BEGIN
   EXECUTE 
   'SELECT (' || quote_literal(NEW) || '::' || TG_RELID::regclass || ')' ||
-  '.' || TG_ARGV[2] INTO new_id;
+  '."' || TG_ARGV[2] || '"' INTO new_id;
   IF new_id IS NOT NULL THEN
     EXECUTE
-    ' UPDATE ' || TG_ARGV[0] ||
-    ' SET ' || TG_ARGV[1] || ' = ( ' ||
+    ' UPDATE "' || TG_ARGV[0] || '"' ||
+    ' SET "' || TG_ARGV[1] || '" = ( ' ||
       ' SELECT count(*) ' ||
-      ' FROM ' || TG_TABLE_NAME ||
-      ' WHERE ' || TG_TABLE_NAME || '.' || TG_ARGV[2] || 
+      ' FROM "' || TG_TABLE_NAME || '"' ||
+      ' WHERE "' || TG_TABLE_NAME || '"."' || TG_ARGV[2] || '"' || 
           ' = ' || new_id || ' )' ||
-    ' WHERE ' || TG_ARGV[0] || '.id ' || ' = ' || new_id;
+    ' WHERE "' || TG_ARGV[0] || '".id ' || ' = ' || new_id;
   END IF;
-  
+
   IF TG_OP != 'INSERT' THEN    
     EXECUTE 
     'SELECT (' || quote_literal(OLD) || '::' || TG_RELID::regclass || ')' ||
-    '.' || TG_ARGV[2] INTO old_id;
+    '."' || TG_ARGV[2] || '"' INTO old_id;
     IF old_id IS NOT NULL THEN
       EXECUTE
-      ' UPDATE ' || TG_ARGV[0] ||
-      ' SET ' || TG_ARGV[1] || ' = ( ' ||
+      ' UPDATE "' || TG_ARGV[0] || '"' ||
+      ' SET "' || TG_ARGV[1] || '" = ( ' ||
         ' SELECT count(*) ' ||
-        ' FROM ' || TG_TABLE_NAME ||
-        ' WHERE ' || TG_TABLE_NAME || '.' || TG_ARGV[2] || 
+        ' FROM "' || TG_TABLE_NAME || '"' ||
+        ' WHERE "' || TG_TABLE_NAME || '"."' || TG_ARGV[2] || '"' || 
             ' = ' || old_id || ' )' ||
-      ' WHERE ' || TG_ARGV[0] || '.id ' || ' = ' || old_id;
+      ' WHERE "' || TG_ARGV[0] || '".id ' || ' = ' || old_id;
     END IF;
   END IF;
 
