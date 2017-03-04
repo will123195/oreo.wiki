@@ -8,40 +8,38 @@ CREATE TRIGGER update_count
 ```
 
 ```
-CREATE OR REPLACE FUNCTION public.fk_count (
-)
-RETURNS trigger AS
+CREATE OR REPLACE FUNCTION public.fk_count() RETURNS trigger AS
 $body$
 DECLARE
   old_id TEXT;
   new_id TEXT;
 BEGIN
-  EXECUTE 
-  'SELECT (' || quote_literal(NEW) || '::' || TG_RELID::regclass || ')' ||
-  '."' || TG_ARGV[2] || '"' INTO new_id;
-  IF new_id IS NOT NULL THEN
-    EXECUTE
-    ' UPDATE "' || TG_ARGV[0] || '"' ||
-    ' SET "' || TG_ARGV[1] || '" = ( ' ||
-      ' SELECT count(*) ' ||
-      ' FROM "' || TG_TABLE_NAME || '"' ||
-      ' WHERE "' || TG_TABLE_NAME || '"."' || TG_ARGV[2] || '"' || 
-          ' = ' || new_id || ' )' ||
-    ' WHERE "' || TG_ARGV[0] || '".id ' || ' = ' || new_id;
+  IF TG_OP != 'DELETE' THEN
+    EXECUTE 
+    'SELECT (' || quote_literal(NEW) || '::' || TG_RELID::regclass || ')' || '."' || TG_ARGV[2] || '"' INTO new_id;
+    IF new_id IS NOT NULL THEN
+      EXECUTE
+      ' UPDATE "' || TG_ARGV[0] || '"' ||
+      ' SET "' || TG_ARGV[1] || '" = ( ' ||
+        ' SELECT count(*) ' ||
+        ' FROM "' || TG_TABLE_NAME || '"' ||
+        ' WHERE "' || TG_TABLE_NAME || '"."' || TG_ARGV[2] || '"' || ' = ' || new_id || 
+      ' )' ||
+      ' WHERE "' || TG_ARGV[0] || '".id ' || ' = ' || new_id;
+    END IF;
   END IF;
 
   IF TG_OP != 'INSERT' THEN    
     EXECUTE 
-    'SELECT (' || quote_literal(OLD) || '::' || TG_RELID::regclass || ')' ||
-    '."' || TG_ARGV[2] || '"' INTO old_id;
+    'SELECT (' || quote_literal(OLD) || '::' || TG_RELID::regclass || ')' || '."' || TG_ARGV[2] || '"' INTO old_id;
     IF old_id IS NOT NULL THEN
       EXECUTE
       ' UPDATE "' || TG_ARGV[0] || '"' ||
       ' SET "' || TG_ARGV[1] || '" = ( ' ||
         ' SELECT count(*) ' ||
         ' FROM "' || TG_TABLE_NAME || '"' ||
-        ' WHERE "' || TG_TABLE_NAME || '"."' || TG_ARGV[2] || '"' || 
-            ' = ' || old_id || ' )' ||
+        ' WHERE "' || TG_TABLE_NAME || '"."' || TG_ARGV[2] || '"' || ' = ' || old_id || 
+      ' )' ||
       ' WHERE "' || TG_ARGV[0] || '".id ' || ' = ' || old_id;
     END IF;
   END IF;
