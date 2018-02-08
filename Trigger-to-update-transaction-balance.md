@@ -20,38 +20,48 @@ $body$
 BEGIN
   IF NEW.credit IS NOT NULL THEN
     UPDATE transactions
-    SET balance = subquery.balance + NEW.credit
+    SET balance = b.balance + NEW.credit
     FROM (
-      (
-        SELECT t.balance
-        FROM transactions t
-        WHERE t."userId" = NEW."userId"
-        AND t.symbol = NEW.symbol
-        AND t.id != NEW.id
-        ORDER BY t."insertedAt" DESC
-        LIMIT 1
-      ) UNION (
-      	SELECT 0 as balance
-      )
-    ) subquery
+      SELECT a.balance
+      FROM (
+        (
+          SELECT t.balance, t."insertedAt"
+          FROM transactions t
+          WHERE t."userId" = NEW."userId"
+          AND t.symbol = NEW.symbol
+          AND t.id != NEW.id
+          ORDER BY t."insertedAt" DESC
+          LIMIT 1
+        ) UNION (
+          select 0 as balance, null as "insertedAt"
+        )
+      ) a
+      ORDER BY a."insertedAt"
+      LIMIT 1      
+    ) b
     WHERE id = NEW.id;
   END IF;
   IF NEW.debit IS NOT NULL THEN
     UPDATE transactions
-    SET balance = subquery.balance - NEW.debit
+    SET balance = b.balance - NEW.debit
     FROM (
-      (
-        SELECT t.balance
-        FROM transactions t
-        WHERE t."userId" = NEW."userId"
-        AND t.symbol = NEW.symbol
-        AND t.id != NEW.id
-        ORDER BY t."insertedAt" DESC
-        LIMIT 1
-      ) UNION (
-      	SELECT 0 as balance
-      )
-    ) subquery
+      SELECT a.balance
+      FROM (
+        (
+          SELECT t.balance, t."insertedAt"
+          FROM transactions t
+          WHERE t."userId" = NEW."userId"
+          AND t.symbol = NEW.symbol
+          AND t.id != NEW.id
+          ORDER BY t."insertedAt" DESC
+          LIMIT 1
+        ) UNION (
+          select 0 as balance, null as "insertedAt"
+        )
+      ) a
+      ORDER BY a."insertedAt"
+      LIMIT 1      
+    ) b
     WHERE id = NEW.id;
   END IF;
   RETURN null;
