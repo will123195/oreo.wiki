@@ -20,14 +20,19 @@ $body$
 BEGIN
   IF NEW.credit IS NOT NULL THEN
     UPDATE transactions
-    SET balance = NEW.credit + subquery.balance
+    SET balance = subquery.balance + NEW.credit
     FROM (
-      SELECT t.balance
-      FROM transactions t
-      WHERE t."userId" = NEW."userId"
-      AND t.id != NEW.id
-      ORDER BY t."insertedAt" DESC
-      LIMIT 1
+      (
+        SELECT t.balance
+        FROM transactions t
+        WHERE t."userId" = NEW."userId"
+        AND t.symbol = NEW.symbol
+        AND t.id != NEW.id
+        ORDER BY t."insertedAt" DESC
+        LIMIT 1
+      ) UNION (
+      	SELECT 0 as balance
+      )
     ) subquery
     WHERE id = NEW.id;
   END IF;
@@ -35,12 +40,17 @@ BEGIN
     UPDATE transactions
     SET balance = subquery.balance - NEW.debit
     FROM (
-      SELECT t.balance
-      FROM transactions t
-      WHERE t."userId" = NEW."userId"
-      AND t.id != NEW.id
-      ORDER BY t."insertedAt" DESC
-      LIMIT 1
+      (
+        SELECT t.balance
+        FROM transactions t
+        WHERE t."userId" = NEW."userId"
+        AND t.symbol = NEW.symbol
+        AND t.id != NEW.id
+        ORDER BY t."insertedAt" DESC
+        LIMIT 1
+      ) UNION (
+      	SELECT 0 as balance
+      )
     ) subquery
     WHERE id = NEW.id;
   END IF;
